@@ -5,6 +5,45 @@ Fedora, and RHEL-family Linux systems. It creates a separate static
 WireGuard Pre-Shared Key (PSK) for every client, manages client profiles, and
 installs a narrowly scoped host firewall policy.
 
+## Installation
+
+Run the script as root (or through `sudo`) in an interactive terminal:
+
+```bash
+curl -fL -o psk-wireguard.sh https://raw.githubusercontent.com/rold64/psk-wireguard/main/psk-wireguard.sh
+# Alternatively, use wget:
+# wget -O psk-wireguard.sh https://raw.githubusercontent.com/rold64/psk-wireguard/main/psk-wireguard.sh
+chmod 700 psk-wireguard.sh
+sudo ./psk-wireguard.sh
+```
+
+The installer:
+
+1. Detects the distribution and available IPv4/IPv6 default routes.
+2. Prompts for tunnel families, public endpoint, UDP port, and DNS provider (or
+   custom resolver addresses).
+3. Shows a review before making system changes.
+4. Installs the distribution's WireGuard tools, creates the server and initial
+   `default` client keys, installs the firewall and systemd integration, and
+   enables forwarding for the chosen families.
+5. Writes the initial client profile to:
+   `~/wireguard-client-profiles/default.conf` for the user who invoked `sudo`,
+   or `/root/wireguard-client-profiles/default.conf` when run directly as root.
+
+If installation fails after system changes start, the script attempts to roll
+back its managed files, services, firewall rules, and forwarding sysctls. If
+the process is interrupted before rollback can finish, the next run detects
+the incomplete-install marker and retries safe cleanup; resolve any
+reported service-stop or firewall error and run it again before reinstalling.
+
+The initial profile contains a client's private key and PSK. Keep it
+confidential. Import it into the target device using its WireGuard client.
+
+For Android, the official client can import the `.conf` file. For other
+platforms, use the app's import-from-file or import-from-clipboard feature.
+Transfer profiles over a secure channel and remove temporary copies after
+importing.
+
 ## Features
 
 - Interactive installation flow and matching terminal menus for client and
@@ -76,42 +115,6 @@ adds and removes its own commented iptables rules and custom chains. Coordinate
 with UFW, firewalld, nftables, container networking, or other firewall tooling
 before deployment; reloads by another firewall manager can alter or remove
 rules. Review the resulting firewall after installation.
-
-## Installation
-
-Run the script as root (or through `sudo`) in an interactive terminal:
-
-```bash
-chmod 700 psk-wireguard.sh
-sudo ./psk-wireguard.sh
-```
-
-The installer:
-
-1. Detects the distribution and available IPv4/IPv6 default routes.
-2. Prompts for tunnel families, public endpoint, UDP port, and DNS provider (or
-   custom resolver addresses).
-3. Shows a review before making system changes.
-4. Installs the distribution's WireGuard tools, creates the server and initial
-   `default` client keys, installs the firewall and systemd integration, and
-   enables forwarding for the chosen families.
-5. Writes the initial client profile to:
-   `~/wireguard-client-profiles/default.conf` for the user who invoked `sudo`,
-   or `/root/wireguard-client-profiles/default.conf` when run directly as root.
-
-If installation fails after system changes start, the script attempts to roll
-back its managed files, services, firewall rules, and forwarding sysctls. If
-the process is interrupted before rollback can finish, the next run detects
-the incomplete-install marker and retries safe cleanup; resolve any
-reported service-stop or firewall error and run it again before reinstalling.
-
-The initial profile contains a client's private key and PSK. Keep it
-confidential. Import it into the target device using its WireGuard client.
-
-For Android, the official client can import the `.conf` file. For other
-platforms, use the app's import-from-file or import-from-clipboard feature.
-Transfer profiles over a secure channel and remove temporary copies after
-importing.
 
 ### DNS providers
 
