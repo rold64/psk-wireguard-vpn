@@ -1,4 +1,4 @@
-# PSK WireGuard
+# PSK WireGuard VPN
 
 A Bash manager for deploying a full-tunnel WireGuard server on Debian, Ubuntu,
 Fedora, and RHEL-family Linux systems. It creates a separate static
@@ -10,9 +10,9 @@ installs a narrowly scoped host firewall policy.
 Run the script as root (or through `sudo`) in an interactive terminal:
 
 ```bash
-curl -fL -o psk-wireguard.sh https://raw.githubusercontent.com/rold64/psk-wireguard/main/psk-wireguard.sh
+curl -fL -o psk-wireguard.sh https://raw.githubusercontent.com/rold64/psk-wireguard-vpn/main/psk-wireguard.sh
 # Alternatively, use wget:
-# wget -O psk-wireguard.sh https://raw.githubusercontent.com/rold64/psk-wireguard/main/psk-wireguard.sh
+# wget -O psk-wireguard.sh https://raw.githubusercontent.com/rold64/psk-wireguard-vpn/main/psk-wireguard.sh
 chmod 700 psk-wireguard.sh
 sudo ./psk-wireguard.sh
 ```
