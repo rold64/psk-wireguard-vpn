@@ -23,10 +23,11 @@ The installer:
 2. Prompts for tunnel families, public endpoint, UDP port, and DNS provider (or
    custom resolver addresses).
 3. Shows a review before making system changes.
-4. Installs the distribution's WireGuard tools, creates the server and initial
-   `default` client keys, installs the firewall and systemd integration, and
-   enables forwarding for the chosen families.
-5. Writes the initial client profile to:
+4. Installs the distribution's WireGuard tools, automatically creates the
+   initial `default` client and its profile, installs the firewall and systemd
+   integration, and enables forwarding for the chosen families.
+5. Shows an installation-success panel with the endpoint and profile path. The
+   initial client profile is written to:
    `~/wireguard-client-profiles/default.conf` for the user who invoked `sudo`,
    or `/root/wireguard-client-profiles/default.conf` when run directly as root.
 

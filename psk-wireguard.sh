@@ -496,8 +496,10 @@ write_client_profile() {
 }
 
 create_client() {
-    local name address4="" address6=""
-    read -r -p "Client name (letters, digits, dot, underscore, hyphen): " name
+    local name="${1:-}" address4="" address6=""
+    if [[ -z "$name" ]]; then
+        read -r -p "Client name (letters, digits, dot, underscore, hyphen): " name
+    fi
     valid_client_name "$name" || { warn "Invalid client name."; return; }
     if client_exists "$name"; then
         warn "A client named '$name' already exists."
@@ -890,14 +892,8 @@ install_new_server() {
     INSTALL_IN_PROGRESS=0
     trap - EXIT
 
-    info "WireGuard server installed."
-    printf '  Client profile: %s/default.conf\n' "$PROFILE_DIR"
-    printf '  Endpoint:       %s:%s/UDP\n' "$ENDPOINT_DISPLAY" "$VPN_PORT"
-    printf '  VPN families:   IPv%s\n' "${VPN_FAMILIES// / + IPv}"
-    printf '  Firewall:       client-to-client and unsolicited server-to-client traffic blocked\n'
     printf '  Ensure UDP/%s is permitted in any upstream/cloud firewall for the selected WAN interface(s).\n' "$VPN_PORT"
     printf '  Standard WireGuard clients are supported; device/firmware support may vary, especially on UniFi OS.\n'
-    printf '  Client profiles contain unique WireGuard keys and pre-shared keys.\n'
     systemctl --no-pager --full status "wg-quick@${WG_IF}.service" || true
 }
 
@@ -1064,8 +1060,12 @@ main() {
     fi
     install_new_server
     ui_header "INSTALLATION SUCCESSFUL" "WireGuard server is ready"
-    printf '  Client profiles folder: %s\n\n' "$PROFILE_DIR"
-    printf 'Run this script again to open the CONTROL PANEL.\n'
+    printf '  Endpoint           %s:%s/UDP\n' "$ENDPOINT_DISPLAY" "$VPN_PORT"
+    printf '  Tunnel families    IPv%s\n' "${VPN_FAMILIES// / + IPv}"
+    printf '  Initial client     default\n'
+    printf '  Client profile     %s/default.conf\n' "$PROFILE_DIR"
+    printf '  Profile contents   Private key and PSK; keep this file confidential.\n\n'
+    printf 'Import the profile into your WireGuard client. Run this script again to open the CONTROL PANEL.\n'
 }
 
 main "$@"
