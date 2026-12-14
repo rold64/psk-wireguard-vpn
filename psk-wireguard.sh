@@ -212,6 +212,51 @@ except ValueError:
 PY
 }
 
+select_dns_provider() {
+    local choice
+    ui_header "DNS PROVIDER" "Choose the resolver used by generated client profiles"
+    ui_option 1 "Cloudflare             1.1.1.1 / 2606:4700:4700::1111"
+    ui_option 2 "Google                 8.8.8.8 / 2001:4860:4860::8888"
+    ui_option 3 "Quad9 Secure           9.9.9.9 / 2620:fe::fe (malware blocking)"
+    ui_option 4 "AdGuard                94.140.14.14 / 2a10:50c0::ad1:ff"
+    ui_option 5 "AdGuard Family         94.140.14.15 / 2a10:50c0::bad1:ff"
+    ui_option 6 "CleanBrowsing Security 185.228.168.9 / 2a0d:2a00:1::2"
+    ui_option 7 "CleanBrowsing Adult    185.228.168.10 / 2a0d:2a00:1::1"
+    ui_option 8 "CleanBrowsing Family   185.228.168.168 / 2a0d:2a00:1::"
+    ui_option 9 "OpenDNS                208.67.222.222 / 2620:119:35::35"
+    ui_option 10 "OpenDNS FamilyShield  208.67.222.123 / 2620:119:35::123"
+    ui_option 11 "Enter custom resolver addresses"
+    read -r -p "Select DNS provider [1]: " choice
+    case "${choice:-1}" in
+        1) DNS4="1.1.1.1"; DNS6="2606:4700:4700::1111" ;;
+        2) DNS4="8.8.8.8"; DNS6="2001:4860:4860::8888" ;;
+        3) DNS4="9.9.9.9"; DNS6="2620:fe::fe" ;;
+        4) DNS4="94.140.14.14"; DNS6="2a10:50c0::ad1:ff" ;;
+        5) DNS4="94.140.14.15"; DNS6="2a10:50c0::bad1:ff" ;;
+        6) DNS4="185.228.168.9"; DNS6="2a0d:2a00:1::2" ;;
+        7) DNS4="185.228.168.10"; DNS6="2a0d:2a00:1::1" ;;
+        8) DNS4="185.228.168.168"; DNS6="2a0d:2a00:1::" ;;
+        9) DNS4="208.67.222.222"; DNS6="2620:119:35::35" ;;
+        10) DNS4="208.67.222.123"; DNS6="2620:119:35::123" ;;
+        11)
+            if [[ " $VPN_FAMILIES " == *" 4 "* ]]; then
+                read -r -p "Custom IPv4 DNS resolver: " DNS4
+            fi
+            if [[ " $VPN_FAMILIES " == *" 6 "* ]]; then
+                read -r -p "Custom IPv6 DNS resolver: " DNS6
+            fi
+            ;;
+        *) die "Select a DNS provider from 1 to 11." ;;
+    esac
+
+    if [[ " $VPN_FAMILIES " == *" 4 "* ]]; then
+        valid_dns_ip 4 "$DNS4" || die "Enter a usable IPv4 DNS resolver address."
+    fi
+    if [[ " $VPN_FAMILIES " == *" 6 "* ]]; then
+        valid_dns_ip 6 "$DNS6" || die "Enter a usable IPv6 DNS resolver address."
+    fi
+}
+
 valid_endpoint() {
     local host="$1"
     python3 - "$host" <<'PY'
@@ -296,17 +341,7 @@ prompt_server_settings() {
     VPN_PORT="${answer:-51820}"
     [[ "$VPN_PORT" =~ ^[0-9]{1,5}$ ]] && (( VPN_PORT >= 1 && VPN_PORT <= 65535 )) ||
         die "The UDP port must be between 1 and 65535."
-
-    if [[ " $VPN_FAMILIES " == *" 4 "* ]]; then
-        read -r -p "Client IPv4 DNS resolver [${DNS4}]: " answer
-        DNS4="${answer:-$DNS4}"
-        valid_dns_ip 4 "$DNS4" || die "Enter a usable IPv4 DNS resolver address."
-    fi
-    if [[ " $VPN_FAMILIES " == *" 6 "* ]]; then
-        read -r -p "Client IPv6 DNS resolver [${DNS6}]: " answer
-        DNS6="${answer:-$DNS6}"
-        valid_dns_ip 6 "$DNS6" || die "Enter a usable IPv6 DNS resolver address."
-    fi
+    select_dns_provider
 }
 
 save_settings() {

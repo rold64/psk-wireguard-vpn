@@ -12,6 +12,9 @@ installs a narrowly scoped host firewall policy.
 - IPv4-only, IPv6-only, or dual-stack tunnels, limited to address families for
   which the server has a detected default route.
 - DNS hostname, IPv4, or IPv6 endpoint support in exported client profiles.
+- DNS provider selection: Cloudflare, Google, Quad9 Secure, AdGuard, AdGuard
+  Family, CleanBrowsing Security/Adult/Family, OpenDNS, OpenDNS FamilyShield,
+  or custom resolver addresses.
 - Per-client WireGuard key pair and unique 256-bit PSK.
 - Client management: create, list, revoke/remove, and re-export profiles.
 - Full-tunnel routes (`0.0.0.0/0`, `::/0`, or both) and configurable DNS
@@ -86,7 +89,8 @@ sudo ./psk-wireguard.sh
 The installer:
 
 1. Detects the distribution and available IPv4/IPv6 default routes.
-2. Prompts for tunnel families, public endpoint, UDP port, and DNS resolver(s).
+2. Prompts for tunnel families, public endpoint, UDP port, and DNS provider (or
+   custom resolver addresses).
 3. Shows a review before making system changes.
 4. Installs the distribution's WireGuard tools, creates the server and initial
    `default` client keys, installs the firewall and systemd integration, and
@@ -108,6 +112,28 @@ For Android, the official client can import the `.conf` file. For other
 platforms, use the app's import-from-file or import-from-clipboard feature.
 Transfer profiles over a secure channel and remove temporary copies after
 importing.
+
+### DNS providers
+
+The installer offers these paired resolvers (IPv4 / IPv6):
+
+| Provider | IPv4 | IPv6 |
+| --- | --- | --- |
+| Cloudflare | `1.1.1.1` | `2606:4700:4700::1111` |
+| Google | `8.8.8.8` | `2001:4860:4860::8888` |
+| Quad9 Secure (malware blocking) | `9.9.9.9` | `2620:fe::fe` |
+| AdGuard | `94.140.14.14` | `2a10:50c0::ad1:ff` |
+| AdGuard Family | `94.140.14.15` | `2a10:50c0::bad1:ff` |
+| CleanBrowsing Security | `185.228.168.9` | `2a0d:2a00:1::2` |
+| CleanBrowsing Adult | `185.228.168.10` | `2a0d:2a00:1::1` |
+| CleanBrowsing Family | `185.228.168.168` | `2a0d:2a00:1::` |
+| OpenDNS | `208.67.222.222` | `2620:119:35::35` |
+| OpenDNS FamilyShield | `208.67.222.123` | `2620:119:35::123` |
+
+You can instead enter custom resolver IP addresses for the address families
+enabled on the tunnel. DNS settings are included in generated client profiles,
+and the server firewall allows DNS over TCP/UDP port 53 to the selected
+resolver.
 
 ## Management
 
